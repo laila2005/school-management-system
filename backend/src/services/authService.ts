@@ -7,18 +7,30 @@ import type { Request } from 'express';
 
 dotenv.config({ path: '.env' });
 
-const JWT_SECRET = process.env.JWT_SECRET || 'secret';
+// No fallback secret: a default would let anyone forge tokens.
+const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('JWT_SECRET is not set');
+  return secret;
+};
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+
+const SELF_REGISTER_ROLES = ['STUDENT', 'PARENT'];
 
 export const registerUser = async (userData: {
   email: string;
   password: string;
   firstName: string;
   lastName: string;
-  role: 'STUDENT' | 'TEACHER' | 'PARENT' | 'ADMIN';
+  role: string;
   phone?: string;
 }) => {
   try {
+    // Privileged roles (TEACHER, ADMIN, SUPER_ADMIN) are never self-assigned
+    if (!SELF_REGISTER_ROLES.includes(userData.role)) {
+      throw new Error('This role cannot be self-assigned');
+    }
+
     // Check if user exists
     const existingUser = await User.findOne({ where: { email: userData.email } });
     if (existingUser) {
@@ -68,7 +80,7 @@ export const loginUser = async (email: string, password: string, req?: Request) 
         role: user.role,
         schoolId: user.schoolId,
       },
-      JWT_SECRET,
+      getJwtSecret(),
       {
         expiresIn: JWT_EXPIRES_IN,
         issuer: 'school_system',

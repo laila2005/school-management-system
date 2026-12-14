@@ -14,6 +14,12 @@ export const register = async (req: Request, res: Response) => {
       });
     }
 
+    if (role !== 'STUDENT' && role !== 'PARENT') {
+      return res.status(403).json({
+        error: 'This role cannot be self-assigned. Staff accounts are created by an administrator.',
+      });
+    }
+
     const user = await authService.registerUser({
       email,
       password,

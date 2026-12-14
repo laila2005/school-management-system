@@ -67,7 +67,7 @@ export const validatePhone = () =>
 // Role validation
 export const validateRole = () =>
   body('role')
-    .isIn(['STUDENT', 'TEACHER', 'PARENT', 'ADMIN', 'SUPER_ADMIN'])
+    .isIn(['STUDENT', 'TEACHER', 'PARENT', 'ADMIN'])
     .withMessage('Invalid role');
 
 // Pagination validation
